@@ -23,6 +23,17 @@ Before the shared features work, finish the one-time console setup in the Fireba
 
 Local builds use the placeholder unless you replace `app/google-services.json` locally with the real file (gitignored — never commit it).
 
+## Data model (matches firestore.rules exactly)
+
+All phone numbers are E.164 (`+2010...`):
+
+- `users/{uid}` — profile: phone number + display name (owner only).
+- `users/{uid}/contacts/{phone}` — that user's uploaded contacts (owner only).
+- `savedBy/{phone}/savers/{uid}` — who-saved-me index: one entry per contact (uploader uid + name + timestamp). Any signed-in user can read; only the uploader writes their own entry.
+- `tags/{phone}/votes/{uid}` — one spam/safe vote per user per number (counts are computed from the votes; there is no counters document).
+
+"Who deleted my number" is detected on-device: the app keeps the last known savers list, and a saver who disappears between refreshes is flagged.
+
 ## Honest MVP limits
 
 - The shared database starts empty — a number is only identified once circle members install the app and share contacts. Caller ID for unknown numbers only works once the circle grows.

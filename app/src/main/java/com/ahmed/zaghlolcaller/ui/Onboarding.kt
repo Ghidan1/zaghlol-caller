@@ -126,7 +126,7 @@ fun OnboardingScreen(
                 Button(
                     onClick = {
                         val n = normalizeNumber(number)
-                        if (n.length != 11 || !n.startsWith("01")) {
+                        if (n.length != 13 || !n.startsWith("+201")) {
                             numberError = "اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)"
                             return@Button
                         }

@@ -88,12 +88,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         errorMessage = null
     }
 
-    fun setPopupEnabled(v: Boolean) {
+    fun updatePopupEnabled(v: Boolean) {
         popupEnabled = v
         store.popupEnabled = v
     }
 
-    fun setSyncEnabled(v: Boolean) {
+    fun updateSyncEnabled(v: Boolean) {
         syncEnabled = v
         store.syncEnabled = v
     }
@@ -154,10 +154,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             busyMessage = "جارٍ رفع ${contacts.size} جهة اتصال…"
-            when (val r = repo.uploadContacts(uid, store.myNumber, store.displayName, contacts)) {
+            when (val r = repo.uploadContacts(
+                uid,
+                store.myNumber,
+                store.displayName,
+                contacts,
+                store.lastUploadedNumbers,
+            )) {
                 is RepoResult.Ok -> {
                     store.contactsUploaded = true
                     store.lastUploadAt = System.currentTimeMillis()
+                    store.lastUploadedNumbers = contacts.map { it.number }.toSet()
                     contactsUploaded = true
                     lastUploadAt = store.lastUploadAt
                 }
@@ -259,8 +266,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             when (val r = repo.whoSavedMyNumber(myNumber)) {
                 is RepoResult.Ok -> {
-                    savedBy = r.value.first
-                    deletedBy = r.value.second
+                    // "Who deleted me" = savers from the last refresh who are
+                    // gone now (kept in LocalStore.lastSavers as "uid|name").
+                    val currentUids = r.value.map { it.uid }.toSet()
+                    val previous = store.lastSavers.mapNotNull { entry ->
+                        val parts = entry.split("|", limit = 2)
+                        if (parts.size == 2) parts[0] to parts[1] else null
+                    }
+                    deletedBy = previous
+                        .filter { (uid, _) -> uid !in currentUids }
+                        .map { (_, name) -> name }
+                    savedBy = r.value.map { it.name.ifBlank { it.uid } }
+                    store.lastSavers = r.value
+                        .map { "${it.uid}|${it.name}" }
+                        .toSet()
                     lastWhoRefresh = System.currentTimeMillis()
                 }
                 is RepoResult.NotConfigured -> whoError = "not-configured"
@@ -314,7 +333,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Opt out of sync: delete the server copy and stop future uploads. */
     fun optOutOfSync() {
-        setSyncEnabled(false)
+        updateSyncEnabled(false)
         viewModelScope.launch {
             if (isConfigured) {
                 repo.currentUid()?.let { uid ->

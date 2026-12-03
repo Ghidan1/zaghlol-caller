@@ -493,7 +493,7 @@ fun SettingsScreen(
                         Text("نافذة اسم المتصل", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("تظهر فوق شاشة الاتصال لما حد يتصل بيك", color = MutedText, fontSize = 13.sp)
                     }
-                    Switch(checked = vm.popupEnabled, onCheckedChange = { vm.setPopupEnabled(it) })
+                    Switch(checked = vm.popupEnabled, onCheckedChange = { vm.updatePopupEnabled(it) })
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
@@ -505,7 +505,7 @@ fun SettingsScreen(
                         Text("مزامنة جهات الاتصال", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("رفع جهات اتصالك للدايرة (بعد موافقتك)", color = MutedText, fontSize = 13.sp)
                     }
-                    Switch(checked = vm.syncEnabled, onCheckedChange = { vm.setSyncEnabled(it) })
+                    Switch(checked = vm.syncEnabled, onCheckedChange = { vm.updateSyncEnabled(it) })
                 }
             }
         }

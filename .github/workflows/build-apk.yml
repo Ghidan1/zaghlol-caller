@@ -71,7 +71,7 @@ jobs:
             - Caller ID popup: when someone calls, a window shows the caller's name — from your own contacts first, then from the circle's shared tags (spam/safe). Works from a foreground service; asks for the overlay permission and explains why.
             - Number search: type any number and see the local contact name, the circle's spam/safe votes, and who in the circle has it saved.
             - Spam tagging: tag any number as spam or safe; tags sync to the whole circle.
-            - "Who saved my number": after onboarding (your number + explicit consent), your contacts upload to the shared database and the screen shows who in the circle has your number saved — and who deleted it (their older upload had it, the newest one doesn't).
+            - "Who saved my number": after onboarding (your number + explicit consent), your contacts upload to the shared database and the screen shows who in the circle has your number saved — and who deleted it (they saved it before, and their entry is gone now). All numbers are stored in E.164 format (+2010...).
             - Privacy screen: exactly what is stored, a delete-my-data button (wipes your uploads, profile and votes from the server), and an opt-out that stops sync.
             - Settings: caller-ID popup on/off, contacts sync on/off, permission status.
 

@@ -33,6 +33,17 @@ class LocalStore(context: Context) {
         get() = prefs.getLong(KEY_LAST_UPLOAD, 0L)
         set(v) = prefs.edit().putLong(KEY_LAST_UPLOAD, v).apply()
 
+    /** E.164 numbers from my last successful upload (for savedBy cleanup). */
+    var lastUploadedNumbers: Set<String>
+        get() = prefs.getStringSet(KEY_LAST_UPLOADED, emptySet()) ?: emptySet()
+        set(v) = prefs.edit().putStringSet(KEY_LAST_UPLOADED, v).apply()
+
+    /** Who saved my number at the last refresh, as "uid|displayName" entries
+     *  (for "who deleted my number" — previous savers minus current savers). */
+    var lastSavers: Set<String>
+        get() = prefs.getStringSet(KEY_LAST_SAVERS, emptySet()) ?: emptySet()
+        set(v) = prefs.edit().putStringSet(KEY_LAST_SAVERS, v).apply()
+
     /** Caller-ID popup on/off. */
     var popupEnabled: Boolean
         get() = prefs.getBoolean(KEY_POPUP, true)
@@ -77,6 +88,8 @@ class LocalStore(context: Context) {
             .remove(KEY_CONSENT)
             .remove(KEY_UPLOADED)
             .remove(KEY_LAST_UPLOAD)
+            .remove(KEY_LAST_UPLOADED)
+            .remove(KEY_LAST_SAVERS)
             .apply()
     }
 
@@ -86,6 +99,8 @@ class LocalStore(context: Context) {
         private const val KEY_CONSENT = "consent_given"
         private const val KEY_UPLOADED = "contacts_uploaded"
         private const val KEY_LAST_UPLOAD = "last_upload_at"
+        private const val KEY_LAST_UPLOADED = "last_uploaded_numbers"
+        private const val KEY_LAST_SAVERS = "last_savers"
         private const val KEY_POPUP = "popup_enabled"
         private const val KEY_SYNC = "sync_enabled"
         private const val KEY_ONBOARDING = "onboarding_done"
