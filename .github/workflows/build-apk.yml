@@ -1,0 +1,79 @@
+name: Build Zaghlol Caller APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          packages: platform-tools platforms;android-34 platforms;android-35 build-tools;34.0.0
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.9
+
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Verify APK
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          ls -lh "$APK"
+          AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          "$AAPT" dump badging "$APK" | grep -E "^(package|application|launchable-activity)"
+          sha256sum "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaghlol-caller-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Zaghlol Caller v1.0.0
+          body: |
+            Zaghlol Caller v1.0.0 — MVP: a GetContact-style caller ID + "who saved my number" app, free and ad-free, built for your own circle.
+
+            What it does:
+            - Caller ID popup: when someone calls, a window shows the caller's name — from your own contacts first, then from the circle's shared tags (spam/safe). Works from a foreground service; asks for the overlay permission and explains why.
+            - Number search: type any number and see the local contact name, the circle's spam/safe votes, and who in the circle has it saved.
+            - Spam tagging: tag any number as spam or safe; tags sync to the whole circle.
+            - "Who saved my number": after onboarding (your number + explicit consent), your contacts upload to the shared database and the screen shows who in the circle has your number saved — and who deleted it (their older upload had it, the newest one doesn't).
+            - Privacy screen: exactly what is stored, a delete-my-data button (wipes your uploads, profile and votes from the server), and an opt-out that stops sync.
+            - Settings: caller-ID popup on/off, contacts sync on/off, permission status.
+
+            IMPORTANT — the server is NOT connected yet in this build:
+            This APK ships with a PLACEHOLDER google-services.json, so the shared features (tags sync, who saved my number) show a clear "server not connected yet" state instead of crashing. Local features work: caller ID from your own contacts, local spam list, number search in your address book.
+            To connect the real server (one-time, ~10 minutes):
+            1. Create a free Firebase project at console.firebase.google.com, enable Anonymous sign-in (Authentication) and Cloud Firestore.
+            2. Add an Android app with package name com.ahmed.zaghlolcaller and download google-services.json.
+            3. Replace app/google-services.json with the real file (never commit it — it is gitignored) and rebuild.
+            4. Paste firestore.rules from this repo into Firestore Database -> Rules.
+            The app detects the real config automatically — no code change.
+
+            Honest MVP limits: the shared database starts empty — a number is only identified once circle members install the app and share contacts. Caller ID for unknown numbers only works once the circle grows. Android only (iPhone limits caller ID heavily).
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true

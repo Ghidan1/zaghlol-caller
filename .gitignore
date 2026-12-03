@@ -1,0 +1,15 @@
+# Zaghlol Caller — local / generated files
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+build/
+.gradle/
+captures/
+
+# NEVER commit a real google-services.json.
+# The repo ships a PLACEHOLDER with fake values so CI can build.
+# To connect the real Firebase project, replace app/google-services.json
+# locally and rebuild — do not commit the real file.
+app/google-services.json

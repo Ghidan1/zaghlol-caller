@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Zaghlol Caller — Firestore rules (MVP).
+// Paste these into the Firebase console: Firestore Database -> Rules.
+//
+// Model:
+//   users/{uid}    — profile: phone number + display name. Owner only.
+//   uploads/{uid}  — one doc per member: current contacts + previous
+//                    contacts snapshot (for "who deleted my number").
+//                    Any signed-in circle member can READ uploads — that
+//                    is exactly what "who saved my number" needs. Writes
+//                    are owner-only. The circle is anyone who installs
+//                    this MVP build; an invite-code gate is a later step.
+//   tags/{number}  — spam/safe counters per normalized number.
+//                    Readable by any signed-in user.
+//   tags/{number}/votes/{uid} — one vote per user per number (owner only).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /uploads/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid);
+    }
+
+    match /tags/{number} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if false;
+
+      match /votes/{uid} {
+        allow read: if signedIn();
+        allow write: if isOwner(uid);
+      }
+    }
+  }
+}
