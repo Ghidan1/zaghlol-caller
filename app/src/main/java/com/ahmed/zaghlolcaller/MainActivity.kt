@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.Label
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -224,21 +224,21 @@ class MainActivity : ComponentActivity() {
                     NavigationBarItem(
                         selected = tab == Tab.WHO,
                         onClick = { tab = Tab.WHO },
-                        icon = { Icon(Icons.Filled.Group, contentDescription = "مين مسجلني") },
+                        icon = { Icon(Icons.Filled.Person, contentDescription = "مين مسجلني") },
                         label = { Text("مين مسجلني") },
                         colors = colors,
                     )
                     NavigationBarItem(
                         selected = tab == Tab.TAGS,
                         onClick = { tab = Tab.TAGS },
-                        icon = { Icon(Icons.Filled.Label, contentDescription = "الوسوم") },
+                        icon = { Icon(Icons.Filled.Star, contentDescription = "الوسوم") },
                         label = { Text("الوسوم") },
                         colors = colors,
                     )
                     NavigationBarItem(
                         selected = tab == Tab.PRIVACY,
                         onClick = { tab = Tab.PRIVACY },
-                        icon = { Icon(Icons.Filled.Shield, contentDescription = "الخصوصية") },
+                        icon = { Icon(Icons.Filled.Lock, contentDescription = "الخصوصية") },
                         label = { Text("الخصوصية") },
                         colors = colors,
                     )

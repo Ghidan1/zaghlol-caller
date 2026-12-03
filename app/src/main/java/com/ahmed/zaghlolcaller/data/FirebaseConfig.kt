@@ -24,12 +24,14 @@ object FirebaseConfig {
 
     fun refresh(context: Context) {
         isConfigured = try {
-            val app = FirebaseApp.getInstance()
-            val options = app.options
-            options.projectId != PLACEHOLDER_PROJECT_ID &&
-                options.apiKey != PLACEHOLDER_API_KEY &&
-                options.projectId.isNotBlank() &&
-                options.apiKey.isNotBlank()
+            val options = FirebaseApp.getInstance().options
+            val projectId = options.projectId
+            val apiKey = options.apiKey
+            projectId != null && apiKey != null &&
+                projectId != PLACEHOLDER_PROJECT_ID &&
+                apiKey != PLACEHOLDER_API_KEY &&
+                projectId.isNotBlank() &&
+                apiKey.isNotBlank()
         } catch (_: Exception) {
             false
         }
