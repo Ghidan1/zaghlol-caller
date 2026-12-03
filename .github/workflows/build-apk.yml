@@ -30,6 +30,17 @@ jobs:
         with:
           gradle-version: 8.9
 
+      - name: Inject real google-services.json (secret)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 -d > app/google-services.json
+            echo "real Firebase config injected (project from secret)"
+          else
+            echo "no secret set - building with placeholder config (local-only mode)"
+          fi
+
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
 
@@ -64,14 +75,12 @@ jobs:
             - Privacy screen: exactly what is stored, a delete-my-data button (wipes your uploads, profile and votes from the server), and an opt-out that stops sync.
             - Settings: caller-ID popup on/off, contacts sync on/off, permission status.
 
-            IMPORTANT — the server is NOT connected yet in this build:
-            This APK ships with a PLACEHOLDER google-services.json, so the shared features (tags sync, who saved my number) show a clear "server not connected yet" state instead of crashing. Local features work: caller ID from your own contacts, local spam list, number search in your address book.
-            To connect the real server (one-time, ~10 minutes):
-            1. Create a free Firebase project at console.firebase.google.com, enable Anonymous sign-in (Authentication) and Cloud Firestore.
-            2. Add an Android app with package name com.ahmed.zaghlolcaller and download google-services.json.
-            3. Replace app/google-services.json with the real file (never commit it — it is gitignored) and rebuild.
-            4. Paste firestore.rules from this repo into Firestore Database -> Rules.
-            The app detects the real config automatically — no code change.
+            IMPORTANT — the Firebase server: this release build uses the real Firebase project (injected at build time from a GitHub Actions secret — the config file is never committed to this public repo). The app will sign in anonymously and talk to Firestore.
+            Before the shared features work, finish the one-time console setup in the Firebase project:
+            1. Enable Anonymous sign-in (Authentication -> Sign-in method).
+            2. Create a Cloud Firestore database.
+            3. Paste firestore.rules from this repo into Firestore Database -> Rules.
+            Until then the shared screens show a clear "server not connected yet" state; local features (caller ID from your own contacts, local spam list) work regardless.
 
             Honest MVP limits: the shared database starts empty — a number is only identified once circle members install the app and share contacts. Caller ID for unknown numbers only works once the circle grows. Android only (iPhone limits caller ID heavily).
           files: |

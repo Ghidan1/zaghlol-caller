@@ -11,16 +11,17 @@ A GetContact-style caller ID + "who saved my number" app — free, no ads — bu
 - **Privacy screen** — exactly what is stored, a delete-my-data button (wipes your uploads, profile and votes from the server), and an opt-out that stops sync.
 - **Settings** — caller-ID popup on/off, contacts sync on/off, permission status.
 
-## The server is NOT connected yet in v1.0.0
+## The server: real Firebase, injected at build time
 
-This build ships with a **placeholder** `app/google-services.json` (fake project id), so the shared features show a clear "server not connected yet" state instead of crashing. Local features work: caller ID from your own contacts, local spam list, number search in your address book.
+The repo ships a **placeholder** `app/google-services.json` (fake project id), so anyone can build it and the shared features degrade to a clear "server not connected yet" state. The **release build** injects the real config from the `GOOGLE_SERVICES_JSON` GitHub Actions secret (base64 of the real file) into `app/google-services.json` before compiling — the real file is never committed to this public repo.
 
-To connect the real Firebase (one-time, ~10 minutes):
+Before the shared features work, finish the one-time console setup in the Firebase project:
 
-1. Create a free Firebase project at console.firebase.google.com. Enable **Anonymous** sign-in (Authentication → Sign-in method) and create a **Cloud Firestore** database.
-2. Add an Android app with package name `com.ahmed.zaghlolcaller`, download `google-services.json`.
-3. Replace `app/google-services.json` with the real file and rebuild. **Never commit the real file** — it is gitignored. The app detects the real config automatically; no code change.
-4. Paste `firestore.rules` from this repo into Firestore Database → Rules.
+1. Enable **Anonymous** sign-in (Authentication → Sign-in method).
+2. Create a **Cloud Firestore** database.
+3. Paste `firestore.rules` from this repo into Firestore Database → Rules.
+
+Local builds use the placeholder unless you replace `app/google-services.json` locally with the real file (gitignored — never commit it).
 
 ## Honest MVP limits
 
